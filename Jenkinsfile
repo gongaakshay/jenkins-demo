@@ -30,7 +30,7 @@ pipeline {
             echo "Hurray! Pipeline successful"
         }
         failure {
-            echo "Pipeline failed"
+            echo "Shit! Pipeline failed"
         }
     }
 }
