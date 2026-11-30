@@ -27,7 +27,7 @@ pipeline {
 
     post {
         success {
-            echo "Hurray! Pipeline successful"
+            echo "Hurraay! Pipeline successful"
         }
         failure {
             echo "Shit! Pipeline failed"
