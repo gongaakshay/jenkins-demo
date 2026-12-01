@@ -8,19 +8,19 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                git url: 'https://github/gongaakshay/jenkins-demo', branch: 'main'
+                git url: 'https://github.com/gongaakshay/jenkins-demo.git', branch: 'main'
             }
         }
 
         stage('Build docker image') {
             steps {
-                sh 'docker build -t ${IMAGE_NAME}:latest .'
+                sh "docker build -t ${IMAGE_NAME}:latest ."
             }
         }
 
         stage('Push to DockerHub') {
             steps {
-                userCredentials([usernamePassword(credentialsId: 'docker', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]){
+                withCredentials([usernamePassword(credentialsId: 'docker', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]){
                 sh 'echo "${DOCKER_PASS}" | docker login -u ${DOCKER_USER} --password-stdin'
                 sh 'docker push ${IMAGE_NAME}:latest'
                 sh 'docker logout'
