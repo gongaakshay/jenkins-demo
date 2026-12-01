@@ -3,24 +3,28 @@ pipeline {
     agent any
 
     environment {
-        APP_NAME = 'python-app'
+        IMAGE_NAME = "gongaakshay71/jenkins-demo"
     }
     stages {
-        stage('Build') {
+        stage('Checkout') {
             steps {
-                echo "Building ${env.APP_NAME}"
+                git url: 'https://github/gongaakshay/jenkins-demo', branch: 'main'
             }
         }
 
-        stage('Test') {
+        stage('Build docker image') {
             steps {
-                echo "Testing ${env.APP_NAME}"
+                sh 'docker build -t ${IMAGE_NAME}:latest .'
             }
         }
 
-        stage('Deploy') {
+        stage('Push to DockerHub') {
             steps {
-                echo "Deployed ${env.APP_NAME}"
+                userCredentials([usernamePassword(credentialsId: 'docker', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]){
+                sh 'echo "${DOCKER_PASS}" | docker login -u ${DOCKER_USER} --password-stdin'
+                sh 'docker push ${IMAGE_NAME}:latest
+                sh 'docker logout'
+                }
             }
         }
     }
