@@ -5,6 +5,7 @@ pipeline {
     environment {
         AWS_REGION = "ap-southeast-2"
         IMAGE_NAME = "test1"
+        IMAGE-TAG = 'latest'
         REPO_NAME = "test"
     }
     stages {
@@ -26,8 +27,9 @@ pipeline {
             steps {
                 withAWS(region: "${env.AWS_REGION}", credentials: 'aws-creds'){
                     sh'''
-                    ${ecrLogin} = aws ecr get-login-password --region ${env.AWS_region}
-                    docker login --username AWS --password-stdin $ecrLogin https://094209471735.dkr.ecr.ap-southeast-2.amazonaws.com/test:latest
+                    aws ecr get-login-password --region ${AWS_REGION} | \
+                    docker login --username AWS --password-stdin \ 
+                    094209471735.dkr.ecr.ap-southeast-2.amazonaws.com
                     '''
                 }
             }
@@ -35,15 +37,23 @@ pipeline {
             stage("Build Docker Image"){
                 steps{
                     sh '''
-                    docker build -t ${env.IMAGE_NAME}:${env.IMAGE_TAG} .
-                    docker tag ${env.IMAGE_NAME}:${env.IMAGE_TAG}
+                    docker build -t ${IMAGE_NAME}:${IMAGE_TAG} .
                     '''
                 }
             }
+        stage('Tag Docker Image'){
+            steps{
+                sh '''
+                docker tag ${IMAGE_NAME}:${IMAGE_TAG} \
+                094209471735.dkr.ecr.ap-southeast-2.amazonaws.com/${REPO_NAME}:${IMAGE_TAG}
+                '''
+            }
+        }
+                
             stage("Push to ECR"){
               steps{
                   sh '''
-                  docker push 094209471735.dkr.ecr.ap-southeast-2.amazonaws.com/test:latest
+                  docker push 094209471735.dkr.ecr.ap-southeast-2.amazonaws.com/${REPO_NAME}:${IMAGE_TAG}
                   '''
               }
             }
