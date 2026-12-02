@@ -24,7 +24,7 @@ pipeline {
 
         stage('Login to ECR') {
             steps {
-                withAWS(region: "${env.AWS_REGIOM}" credentials: "aws-creds"){
+                withAWS(region: "${env.AWS_REGION}" credentials: "aws-creds"){
                     sh'''
                     ${ecrLogin} = aws ecr get-login-password --region ${env.AWS_region}
                     docker login --username AWS --password-stdin $ecrLogin https://094209471735.dkr.ecr.ap-southeast-2.amazonaws.com/test:latest
