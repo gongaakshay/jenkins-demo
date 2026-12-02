@@ -3,7 +3,9 @@ pipeline {
     agent any
 
     environment {
-        IMAGE_NAME = "gongaakshay71/jenkins-demo"
+        AWS_REGION = "ap-southeast-2"
+        IMAGE_NAME = "test1"
+        REPO_NAME = "test"
     }
     stages {
         stage('Checkout') {
@@ -12,21 +14,39 @@ pipeline {
             }
         }
 
-        stage('Build docker image') {
+        stage('Tag the image') {
             steps {
-                sh "docker build -t ${IMAGE_NAME}:latest ."
+                script{
+                    IMAGE_TAG='latest'
+                ]
             }
         }
 
-        stage('Push to DockerHub') {
+        stage('Login to ECR') {
             steps {
-                withCredentials([usernamePassword(credentialsId: 'docker', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]){
-                sh 'echo "${DOCKER_PASS}" | docker login -u ${DOCKER_USER} --password-stdin'
-                sh 'docker push ${IMAGE_NAME}:latest'
-                sh 'docker logout'
+                withAWS(region: "${env.AWS_REGIOM}" credentials: "aws-creds"){
+                    sh'''
+                    ${ecrLogin} = aws ecr get-login-password --region ${env.AWS_region}
+                    docker login --username AWS --password-stdin $ecrLogin https://094209471735.dkr.ecr.ap-southeast-2.amazonaws.com/test:latest
+                    '''
                 }
             }
         }
+            stage("Build Docker Image"){
+                steps{
+                    sh '''
+                    docker build -t ${env.IMAGE_NAME}:${env.IMAGE_TAG} .
+                    docker tag ${env.IMAGE_NAME}:${env.IMAGE_TAG}
+                    '''
+                }
+            }
+            stage("Push to ECR"){
+              steps{
+                  sh '''
+                  docker push 094209471735.dkr.ecr.ap-southeast-2.amazonaws.com/test:latest
+                  '''
+              }
+            }
     }
 
     post {
