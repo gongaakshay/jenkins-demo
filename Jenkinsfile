@@ -18,7 +18,7 @@ pipeline {
             steps {
                 script{
                     IMAGE_TAG='latest'
-                ]
+                }
             }
         }
 
